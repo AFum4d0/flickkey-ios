@@ -1,0 +1,25 @@
+name: checks
+
+# build.yml は dict/・eval/・ワークフローだけの変更では動かない。ここは全部の変更で動かす（1 分以内）
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml==6.0.5 ruff==0.17.8
+      - run: ruff check --select E9,F63,F7,F82,F811,B006,B012,B015,B018,B023,PLE .
+      - run: python checks/check_workflows.py
+      - run: python checks/test_scripts.py

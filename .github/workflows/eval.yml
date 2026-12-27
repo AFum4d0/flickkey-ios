@@ -59,7 +59,7 @@ jobs:
           echo "|---|---|---|---|---|" >> scores.md
           # 作り直した辞書に差し替えて作り直す（evaluate は組み込みの辞書を使う）
           rm -rf "$DICT/louds" && cp -r ours/Dictionary/louds "$DICT/louds"
-          (cd azk && swift build -c release --traits Zenzai 2>&1 | tail -1)
+          (set -o pipefail; cd azk && swift build -c release --traits Zenzai 2>&1 | tail -1)
           run() {  # run <名前> <出力> <入力> [evaluate の引数...]
             local name=$1 out=$2 in=$3; shift 3
             local t0=$SECONDS
