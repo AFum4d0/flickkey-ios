@@ -29,9 +29,12 @@ jobs:
           cp dict/ExportCommand.swift azk/Sources/CliTool/Subcommands/DictCommands/
           sed -i 's/private static let targetChars/static let targetChars/' azk/Sources/CliTool/Subcommands/DictCommands/BuildCommand.swift
           sed -i 's/subcommands: \[Self.Read.self, Self.Build.self\]/subcommands: [Self.Read.self, Self.Build.self, Self.Export.self]/' azk/Sources/CliTool/Subcommands/DictCommands/DictCommand.swift
+          grep -Eq "^ *static let targetChars" azk/Sources/CliTool/Subcommands/DictCommands/BuildCommand.swift
           grep -q "Self.Export.self" azk/Sources/CliTool/Subcommands/DictCommands/DictCommand.swift
       - name: Build CLI
-        run: swift --version && cd azk && swift build -c release 2>&1 | tail -20
+        run: |
+          set -o pipefail
+          swift --version && cd azk && swift build -c release 2>&1 | tail -20
       - name: Export current dictionary
         run: |
           DICT=azk/Sources/KanaKanjiConverterModuleWithDefaultDictionary/azooKey_dictionary_storage/Dictionary
@@ -39,6 +42,7 @@ jobs:
           du -sh "$DICT" "$DICT/louds"
       - name: Download mozc-ut
         run: |
+          set -o pipefail
           mkdir -p work/ut
           # 中身が変わらないようコミットを固定する（dict/ut-pins.txt、名前=コミット）
           while IFS== read -r r sha; do
@@ -65,7 +69,7 @@ jobs:
           for w in $WORDS; do echo "old $w: $(azk/.build/release/CliTool run "$w" -n 3 2>/dev/null | tail -3 | tr '\n' ' ')"; done
           DICT=azk/Sources/KanaKanjiConverterModuleWithDefaultDictionary/azooKey_dictionary_storage/Dictionary
           rm -rf "$DICT/louds" && cp -r out/Dictionary/louds "$DICT/louds"
-          (cd azk && swift build -c release 2>&1 | tail -2)
+          (set -o pipefail; cd azk && swift build -c release 2>&1 | tail -2)
           for w in $WORDS; do echo "new $w: $(azk/.build/release/CliTool run "$w" -n 3 2>/dev/null | tail -3 | tr '\n' ' ')"; done
       - name: Publish
         env:
